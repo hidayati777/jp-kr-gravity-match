@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050507" />
+  <meta name="description" content="JEPANESE x KOREAN GRAVITY MATCH ENHYPEN EDITION - Game edukasi interaktif mencocokkan kosakata Jepang (Romaji), Korea (Romanisasi), dan Indonesia dengan bola gravitasi." />
+  <title>JEPANESE x KOREAN GRAVITY MATCH – ENHYPEN EDITION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background Ambient Glow & Cyber Grid -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="glow-orb glow-orb-1"></span>
+    <span class="glow-orb glow-orb-2"></span>
+    <span class="glow-orb glow-orb-3"></span>
+    <div class="cyber-grid"></div>
+    <div class="scanline-overlay"></div>
+  </div>
+
+  <!-- Background Particles Canvas -->
+  <canvas id="bgParticleCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Explosions, Shockwaves & Victory Confetti Canvas -->
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- HTML Audio Element untuk Background Music MP3 (persistent lintas level) -->
+  <audio id="bgMusic" src="assets/audio/background.mp3" loop preload="auto"></audio>
+
+  <!-- Global Top-Right Audio Controls (always accessible on every screen) -->
+  <div class="global-audio-bar" aria-label="Pengaturan Musik dan Efek Suara">
+    <div id="musicControlPanel" class="music-control-panel">
+      <div id="musicEqualizer" class="equalizer" aria-hidden="true" title="Status Pemutaran Musik">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+      <button id="btnToggleMusic" class="audio-pill is-on" type="button" aria-pressed="true" title="Nyalakan atau Matikan Musik Latar">
+        <span id="musicToggleLabel" class="music-toggle-label">MUSIC ON</span>
+      </button>
+      <div class="volume-control" title="Atur Volume Musik (0% - 100%)">
+        <input id="musicVolumeSlider" class="volume-slider" type="range" min="0" max="100" step="1" value="65" aria-label="Volume Musik" />
+        <span id="musicVolumeValue" class="volume-value">65%</span>
+      </div>
+    </div>
+    <button id="btnToggleSfx" class="audio-pill sfx-pill is-on" type="button" aria-pressed="true" title="Nyalakan atau Matikan Efek Suara">
+      <svg class="audio-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <span class="audio-text">SFX</span>
+      <span class="audio-badge">ON</span>
+    </button>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app" class="app-root">
+
+    <!-- ==================== 1. HALAMAN UTAMA (HOME) ==================== -->
+    <section id="screenHome" class="screen screen-home is-active" aria-label="Halaman Utama">
+      <!-- Floating Decorative Gravity Word Orbs -->
+      <div id="homeFloatingOrbs" class="home-floating-orbs" aria-hidden="true"></div>
+
+      <div class="home-shell glass-card">
+        <!-- Minimalist Hero Title -->
+        <header class="hero-header">
+          <h1 class="hero-title">
+            <span class="hero-title-main">NIKKO</span>
+            <span class="hero-title-sub">LANGUAGE GRAVITY</span>
+          </h1>
+          <p class="hero-tagline">Japanese × Korean Matching Game</p>
+        </header>
+
+        <!-- Group Photo Showcase -->
+        <div class="hero-group-wrap">
+          <div class="hero-group-frame">
+            <img src="assets/group.jpg" alt="Foto ketujuh member ENHYPEN" class="hero-group-img" />
+            <div class="frame-shine" aria-hidden="true"></div>
+            <div class="hero-group-caption">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>Jungwon • Heeseung • Jay • Jake • Sunghoon • Sunoo • Ni-ki</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 Member Portrait Strip -->
+        <div id="homeMemberStrip" class="home-member-strip" aria-label="Daftar 7 member ENHYPEN"></div>
+
+        <!-- Status Ringkas Pemain -->
+        <div class="home-stats-row">
+          <div class="stat-chip">
+            <span class="stat-chip-label">Skor Terbaik</span>
+            <strong id="homeHighScore" class="stat-chip-value">0</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">Level Terbuka</span>
+            <strong id="homeUnlockedCount" class="stat-chip-value">1 / 7</strong>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-chip-label">Bahasa</span>
+            <strong class="stat-chip-value">JP • KR • ID</strong>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Utama -->
+        <div class="home-actions">
+          <button id="btnStartGame" class="btn btn-primary btn-hero" type="button">
+            <span class="btn-glow" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" class="btn-svg" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>START GAME</span>
+          </button>
+          <div class="home-sub-actions">
+            <button id="btnHowToPlay" class="btn btn-outline" type="button">
+              <svg viewBox="0 0 24 24" class="btn-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>HOW TO PLAY</span>
+            </button>
+            <button id="btnOpenLevels" class="btn btn-dark" type="button">
+              <svg viewBox="0 0 24 24" class="btn-svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>PILIH LEVEL</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PILIH LEVEL ==================== -->
+    <section id="screenLevels" class="screen screen-levels" aria-label="Pilih Level">
+      <div class="levels-shell glass-card">
+        <div class="levels-header">
+          <button id="btnLevelsBack" class="btn btn-ghost btn-sm" type="button">
+            ← BERANDA
+          </button>
+          <div class="levels-title-box">
+            <span class="mini-kicker">ENHYPEN • 7 MISI BAHASA</span>
+            <h2 class="section-title">PILIH LEVEL</h2>
+          </div>
+          <div class="levels-summary-chip">
+            <span>Skor Terbaik:</span>
+            <strong id="levelsTotalBest">0</strong>
+          </div>
+        </div>
+
+        <p class="levels-hint">Selesaikan level sebelumnya untuk membuka member berikutnya. Selesaikan tanpa salah untuk bonus <strong>+50 poin</strong>!</p>
+
+        <div id="levelsGrid" class="levels-grid" aria-label="Daftar 7 level ENHYPEN"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ARENA PERMAINAN ==================== -->
+    <section id="screenGame" class="screen screen-game" aria-label="Arena Permainan">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <button id="btnGameBack" class="btn btn-ghost btn-icon-label" type="button" title="Kembali ke menu level">
+            <svg viewBox="0 0 24 24" class="btn-svg-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span class="hide-xs">Menu</span>
+          </button>
+
+          <div class="hud-member-pill">
+            <img id="hudMemberImg" src="assets/jungwon.jpg" alt="Foto member" class="hud-member-avatar" />
+            <div class="hud-member-info">
+              <span id="hudLevelTitle" class="hud-level-tag">LEVEL 1 • JUNGWON</span>
+              <span id="hudLevelTheme" class="hud-theme-tag">Tema: Perkenalan</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="progress-meta">
+            <span id="hudProgressLabel" class="progress-label">Progres Soal</span>
+            <strong id="hudProgressCount" class="progress-count">0 / 10</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="hudProgressBar">
+            <div id="hudProgressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-stat-box stat-correct" title="Jumlah jawaban benar">
+            <span class="hud-stat-label">Benar</span>
+            <strong id="hudCorrectCount" class="hud-stat-val">0</strong>
+          </div>
+          <div class="hud-stat-box stat-wrong" title="Jumlah jawaban salah">
+            <span class="hud-stat-label">Salah</span>
+            <strong id="hudWrongCount" class="hud-stat-val">0</strong>
+          </div>
+          <div class="hud-stat-box stat-score" title="Total skor pemain">
+            <span class="hud-stat-label">Skor</span>
+            <strong id="hudScore" class="hud-stat-val">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Playfield Wrapper -->
+      <main id="gravityArena" class="gravity-arena" aria-label="Area Bola Gravitasi">
+        <!-- Decorative Member Card Watermark (Desktop corner accent) -->
+        <aside class="arena-member-card" aria-hidden="true">
+          <div class="arena-member-photo-wrap">
+            <img id="arenaMemberImg" src="assets/jungwon.jpg" alt="" class="arena-member-photo" />
+            <div class="arena-photo-overlay"></div>
+          </div>
+          <div class="arena-member-meta">
+            <span id="arenaMemberLevel" class="arena-lvl-badge">LVL 01</span>
+            <strong id="arenaMemberName" class="arena-member-name">JUNGWON</strong>
+            <span id="arenaMemberTheme" class="arena-member-theme">Perkenalan</span>
+          </div>
+        </aside>
+
+        <!-- Perfect Streak Pill -->
+        <div id="perfectPill" class="perfect-pill is-active" aria-live="polite">
+          <span class="perfect-dot"></span>
+          <span id="perfectPillText">Bonus Tanpa Salah: +50 Aktif</span>
+        </div>
+
+        <!-- Subtle Center Watermark Emblem -->
+        <div class="arena-watermark" aria-hidden="true">
+          <span id="arenaWatermarkText">JUNGWON</span>
+          <small>GRAVITY MATCH</small>
+        </div>
+
+        <!-- SVG Dynamic Laser Lines Connecting Selected Orbs -->
+        <svg id="connectionSvg" class="connection-svg" aria-hidden="true">
+          <defs>
+            <filter id="crimsonGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <g id="connectionGroup"></g>
+        </svg>
+
+        <!-- Floating Gravity Balls Container -->
+        <div id="floatingBallsLayer" class="floating-balls-layer" role="group" aria-label="Bola kosakata yang melayang"></div>
+
+        <!-- Floating Score Popups -->
+        <div id="scorePopupLayer" class="score-popup-layer" aria-hidden="true"></div>
+
+        <!-- Educational Match Feedback Toast -->
+        <div id="matchToast" class="match-toast" role="status" aria-live="polite"></div>
+
+        <!-- Vignette Flash Overlay (Correct / Wrong) -->
+        <div id="arenaFlash" class="arena-flash" aria-hidden="true"></div>
+      </main>
+
+      <!-- Bottom Selected Triad Dock -->
+      <footer class="selection-dock" aria-label="Pasangan bola yang dipilih">
+        <div class="dock-legend">
+          <span class="legend-item"><i class="legend-dot dot-jp"></i> Jepang (Merah)</span>
+          <span class="legend-item"><i class="legend-dot dot-kr"></i> Korea (Hitam Merah)</span>
+          <span class="legend-item"><i class="legend-dot dot-id"></i> Indonesia (Putih)</span>
+        </div>
+
+        <div class="dock-slots">
+          <button id="slotJp" class="triad-slot slot-jp" type="button" data-lang="jp" aria-label="Bola Jepang yang dipilih">
+            <span class="slot-lang">JEPANG</span>
+            <strong class="slot-word">—</strong>
+          </button>
+          <span class="slot-link" aria-hidden="true"></span>
+          <button id="slotKr" class="triad-slot slot-kr" type="button" data-lang="kr" aria-label="Bola Korea yang dipilih">
+            <span class="slot-lang">KOREA</span>
+            <strong class="slot-word">—</strong>
+          </button>
+          <span class="slot-link" aria-hidden="true"></span>
+          <button id="slotId" class="triad-slot slot-id" type="button" data-lang="id" aria-label="Bola Indonesia yang dipilih">
+            <span class="slot-lang">INDONESIA</span>
+            <strong class="slot-word">—</strong>
+          </button>
+          <button id="btnClearSelection" class="btn-clear-sel" type="button" title="Batalkan pilihan" aria-label="Batalkan pilihan" hidden>
+            ✕
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 4. HALAMAN KEMENANGAN (HASIL AKHIR) ==================== -->
+    <section id="screenVictory" class="screen screen-victory" aria-label="Halaman Kemenangan">
+      <div class="victory-shell glass-card">
+        <div class="victory-badge">
+          <span>★</span>
+          <span>ENHYPEN • LANGUAGE GRAVITY</span>
+          <span>★</span>
+        </div>
+
+        <h1 class="victory-title">CONGRATULATIONS ENGENE!</h1>
+        <p class="victory-subtitle">YOU COMPLETED ALL 7 LEVELS!</p>
+
+        <!-- Final Group Banner -->
+        <div class="victory-group-frame">
+          <img src="assets/group.jpg" alt="Foto ketujuh member ENHYPEN" class="victory-group-img" />
+          <div class="frame-shine" aria-hidden="true"></div>
+        </div>
+
+        <!-- Ringkasan Skor Akhir -->
+        <div class="victory-stats-grid">
+          <div class="v-stat-card v-stat-main">
+            <span class="v-stat-label">Total Skor Akhir</span>
+            <strong id="victoryTotalScore" class="v-stat-value">0</strong>
+          </div>
+          <div class="v-stat-card">
+            <span class="v-stat-label">Jawaban Benar</span>
+            <strong id="victoryCorrect" class="v-stat-value is-good">0</strong>
+          </div>
+          <div class="v-stat-card">
+            <span class="v-stat-label">Jawaban Salah</span>
+            <strong id="victoryWrong" class="v-stat-value is-bad">0</strong>
+          </div>
+          <div class="v-stat-card">
+            <span class="v-stat-label">Bonus Sempurna</span>
+            <strong id="victoryBonus" class="v-stat-value is-bonus">0</strong>
+          </div>
+        </div>
+
+        <!-- Galeri 7 Member ENHYPEN -->
+        <div class="victory-members-box">
+          <h2 class="victory-members-heading">7 MEMBER ENHYPEN TELAH DITAKLUKKAN</h2>
+          <div id="victoryMembersGrid" class="victory-members-grid"></div>
+        </div>
+
+        <!-- Tombol Akhir -->
+        <div class="victory-actions">
+          <button id="btnPlayAgain" class="btn btn-primary btn-hero" type="button">
+            <svg viewBox="0 0 24 24" class="btn-svg" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>PLAY AGAIN</span>
+          </button>
+          <button id="btnBackToHome" class="btn btn-outline btn-lg" type="button">
+            <span>BACK TO HOME</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== MODAL: CARA BERMAIN ==================== -->
+  <div id="modalHowToPlay" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howToTitle" hidden>
+    <div class="modal-card glass-card">
+      <button id="btnCloseHowTo" class="modal-close" type="button" aria-label="Tutup panduan">✕</button>
+      <span class="mini-kicker">PANDUAN BERMAIN</span>
+      <h2 id="howToTitle" class="modal-title">CARA BERMAIN</h2>
+
+      <p class="modal-intro">
+        Cocokkan <strong>3 bola kosakata</strong> yang melayang dengan arti yang sama:
+        satu bahasa Jepang (Romaji), satu bahasa Korea (Romanisasi), dan satu arti bahasa Indonesia!
+      </p>
+
+      <!-- Visual 3-Ball Example -->
+      <div class="example-triad" aria-label="Contoh mencocokkan tiga bola">
+        <div class="ex-orb ex-jp">
+          <span class="ex-tag">JEPANG</span>
+          <strong>KONNICHIWA</strong>
+        </div>
+        <span class="ex-link"></span>
+        <div class="ex-orb ex-kr">
+          <span class="ex-tag">KOREA</span>
+          <strong>ANNYEONGHASEYO</strong>
+        </div>
+        <span class="ex-link"></span>
+        <div class="ex-orb ex-id">
+          <span class="ex-tag">INDONESIA</span>
+          <strong>HALO</strong>
+        </div>
+      </div>
+
+      <ul class="howto-list">
+        <li><span class="howto-num">1</span> Klik atau sentuh <strong>1 bola merah (Jepang)</strong>, <strong>1 bola hitam bergaris merah (Korea)</strong>, dan <strong>1 bola putih (Indonesia)</strong> secara bebas dalam urutan apa saja.</li>
+        <li><span class="howto-num">2</span> Jika benar, garis cahaya merah menyala akan menghubungkan ketiganya, lalu bola meledak dan kamu mendapat <strong>+100 poin</strong>!</li>
+        <li><span class="howto-num">3</span> Jika salah, bola bergetar dengan efek merah dan tidak mendapat poin. Klik bola yang sama lagi untuk membatalkan pilihan.</li>
+        <li><span class="howto-num">4</span> Setiap level berisi <strong>10 soal</strong> bersama 1 member ENHYPEN. Selesaikan satu level tanpa salah untuk bonus <strong>+50 poin</strong>!</li>
+        <li><span class="howto-num">5</span> Seluruh kosakata ditulis menggunakan <strong>huruf Latin</strong> (Romaji Jepang &amp; Romanisasi Korea) agar mudah dibaca dan dipelajari.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button id="btnHowToStart" class="btn btn-primary" type="button">MENGERTI, MULAI!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LEVEL SELESAI ==================== -->
+  <div id="modalLevelComplete" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lvlDoneTitle" hidden>
+    <div class="modal-card modal-level-done glass-card">
+      <div class="done-portrait-ring">
+        <img id="doneMemberImg" src="assets/jungwon.jpg" alt="Foto member ENHYPEN" class="done-member-img" />
+      </div>
+      <span id="doneLevelBadge" class="mini-kicker">LEVEL 1 SELESAI</span>
+      <h2 id="lvlDoneTitle" class="modal-title">KERJA BAGUS, ENGENE!</h2>
+      <p id="doneSubtitle" class="modal-intro">Kamu telah menaklukkan tantangan Jungwon • Tema: Perkenalan</p>
+
+      <div class="done-stats">
+        <div class="done-stat">
+          <span>Skor Level</span>
+          <strong id="doneScore">1000</strong>
+        </div>
+        <div class="done-stat">
+          <span>Benar</span>
+          <strong id="doneCorrect" class="is-good">10</strong>
+        </div>
+        <div class="done-stat">
+          <span>Salah</span>
+          <strong id="doneWrong" class="is-bad">0</strong>
+        </div>
+      </div>
+
+      <div id="doneBonusBanner" class="done-bonus-banner" hidden>
+        ★ BONUS SEMPURNA TANPA SALAH: <strong>+50 POIN!</strong> ★
+      </div>
+
+      <div class="modal-actions modal-actions-stack">
+        <button id="btnNextLevel" class="btn btn-primary btn-lg" type="button">LANJUT LEVEL 2</button>
+        <div class="modal-sub-actions">
+          <button id="btnRetryLevel" class="btn btn-outline" type="button">ULANGI LEVEL</button>
+          <button id="btnDoneToLevels" class="btn btn-dark" type="button">PILIH LEVEL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI KELUAR ==================== -->
+  <div id="modalPauseConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+    <div class="modal-card modal-sm glass-card">
+      <span class="mini-kicker">JEDA PERMAINAN</span>
+      <h2 id="pauseTitle" class="modal-title">KELUAR DARI LEVEL?</h2>
+      <p class="modal-intro">Progres soal di level ini belum tersimpan jika kamu keluar sekarang.</p>
+      <div class="modal-actions modal-actions-stack">
+        <button id="btnResumeGame" class="btn btn-primary" type="button">LANJUTKAN BERMAIN</button>
+        <div class="modal-sub-actions">
+          <button id="btnPauseToLevels" class="btn btn-outline" type="button">PILIH LEVEL</button>
+          <button id="btnPauseToHome" class="btn btn-dark" type="button">BERANDA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY TRANSISI LEVEL ==================== -->
+  <div id="levelTransitionOverlay" class="level-transition" aria-hidden="true">
+    <div class="transition-slash slash-top"></div>
+    <div class="transition-slash slash-bottom"></div>
+    <div class="transition-content">
+      <span id="transLevelNum" class="trans-lvl-num">LEVEL 01</span>
+      <div class="trans-avatar-ring">
+        <img id="transMemberImg" src="assets/jungwon.jpg" alt="" class="trans-avatar" />
+      </div>
+      <h2 id="transMemberName" class="trans-member-name">JUNGWON</h2>
+      <p id="transTheme" class="trans-theme">TEMA: PERKENALAN</p>
+      <span class="trans-sub">10 SOAL • SIAPKAN FOKUSMU</span>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
